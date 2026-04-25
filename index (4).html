@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RNS – Credit Tracker</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0f0e0b;
+      --surface:   #1a1814;
+      --surface2:  #221f19;
+      --border:    #2e2a22;
+      --border2:   #3d3828;
+      --gold:      #c9a84c;
+      --gold-lt:   #e8c96a;
+      --gold-dk:   #8a6a20;
+      --gold-bg:   #1e1a0e;
+      --text:      #f0ead8;
+      --muted:     #8a8070;
+      --muted2:    #5a5244;
+      --green:     #4caf80;
+      --green-bg:  #0d1f15;
+      --red:       #e05555;
+      --red-bg:    #1f0d0d;
+      --radius:    14px;
+      --radius-sm: 9px;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 0 0 3rem;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(160deg, #1c1808 0%, #0f0e0b 60%);
+      border-bottom: 1px solid var(--border2);
+      padding: 1.75rem 1.25rem 1.5rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .header::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(201,168,76,0.13) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .logo-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 58px; height: 58px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dk) 100%);
+      font-size: 21px;
+      font-weight: 700;
+      color: #0f0e0b;
+      letter-spacing: -0.5px;
+      margin-bottom: 10px;
+      box-shadow: 0 4px 22px rgba(201,168,76,0.38);
+    }
+    .header h1 {
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--gold-lt);
+      letter-spacing: -0.2px;
+    }
+    .header .sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .header .tagline {
+      display: inline-block;
+      font-size: 10px;
+      color: var(--gold-dk);
+      margin-top: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      border: 1px solid var(--gold-dk);
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 1.25rem 1rem 0;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.35rem;
+      margin-bottom: 1rem;
+    }
+    .card-title {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* Info box */
+    .info-box {
+      background: var(--gold-bg);
+      border: 1px solid var(--gold-dk);
+      border-radius: var(--radius-sm);
+      padding: 1rem 1.1rem;
+      font-size: 13px;
+      color: #c8a84a;
+      margin-bottom: 1rem;
+      line-height: 1.8;
+    }
+    .info-box strong { color: var(--gold-lt); font-weight: 600; }
+
+    /* Fields */
+    .field { margin-bottom: 1rem; }
+
+    label {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    select {
+      width: 100%;
+      padding: 11px 13px;
+      font-size: 15px;
+      font-family: 'Inter', sans-serif;
+      border: 1px solid var(--border2);
+      border-radius: var(--radius-sm);
+      background: var(--surface2);
+      color: var(--text);
+      transition: border-color 0.15s;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--gold-dk);
+      background: #211d13;
+    }
+    input::placeholder { color: var(--muted2); }
+    select option { background: #1a1814; color: var(--text); }
+
+    .select-wrap { position: relative; }
+    .select-wrap::after {
+      content: '▾';
+      position: absolute;
+      right: 13px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+      font-size: 13px;
+    }
+
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* Buttons */
+    .btn-primary {
+      width: 100%;
+      padding: 13px;
+      font-size: 15px;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, var(--gold) 0%, #a07828 100%);
+      color: #0f0e0b;
+      border: none;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+      margin-top: 0.5rem;
+      box-shadow: 0 2px 14px rgba(201,168,76,0.28);
+    }
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-primary:active { transform: scale(0.985); }
+    .btn-primary:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 10px;
+      font-size: 13px;
+      font-family: 'Inter', sans-serif;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border2);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      margin-top: 8px;
+      transition: background 0.15s;
+    }
+    .btn-secondary:hover { background: var(--surface2); color: var(--text); }
+
+    /* Status */
+    .status {
+      display: none;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 1rem;
+    }
+    .status.success { display: block; background: var(--green-bg); color: var(--green);  border: 1px solid #1e4d34; }
+    .status.error   { display: block; background: var(--red-bg);   color: var(--red);    border: 1px solid #4d1e1e; }
+    .status.loading { display: block; background: var(--gold-bg);  color: var(--gold);   border: 1px solid var(--gold-dk); }
+
+    /* Badge */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--green-bg);
+      color: var(--green);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 20px;
+      margin-bottom: 14px;
+      border: 1px solid #1e4d34;
+      letter-spacing: 0.03em;
+    }
+    .badge-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+
+    /* Script box */
+    details summary {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--gold);
+      cursor: pointer;
+      padding: 8px 0;
+      list-style: none;
+    }
+    details summary::before { content: '▸ '; }
+    details[open] summary::before { content: '▾ '; }
+    .script-box {
+      background: #080807;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 1rem;
+      overflow-x: auto;
+      margin-top: 0.5rem;
+    }
+    .script-box pre {
+      font-family: 'DM Mono', monospace;
+      font-size: 11.5px;
+      color: #b0aa9a;
+      white-space: pre;
+      line-height: 1.65;
+    }
+    .kw  { color: #d4a0ff; }
+    .fn  { color: #79c0ff; }
+    .str { color: #9ecf7a; }
+    .cm  { color: #555045; }
+
+    /* Records */
+    .records-header {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      margin-bottom: 10px;
+    }
+    .rec {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px 12px 17px;
+      margin-bottom: 8px;
+      animation: slideIn 0.2s ease;
+      position: relative;
+    }
+    .rec::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 12%; bottom: 12%;
+      width: 3px;
+      border-radius: 0 2px 2px 0;
+      background: linear-gradient(180deg, var(--gold) 0%, var(--gold-dk) 100%);
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-5px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .rec-store  { font-size: 14px; font-weight: 600; color: var(--gold-lt); }
+    .rec-person { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .rec-product { font-size: 12px; color: var(--text); margin-top: 4px; }
+    .rec-dates  { display: flex; gap: 7px; margin-top: 8px; flex-wrap: wrap; }
+    .rec-tag {
+      font-size: 11px;
+      font-family: 'DM Mono', monospace;
+      background: var(--surface2);
+      color: var(--muted);
+      padding: 3px 9px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      padding: 2rem 0 0;
+      font-size: 11px;
+      color: var(--muted2);
+    }
+    .footer strong { color: var(--gold-dk); }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo-badge">RNS</div>
+  <h1>Raj Network Solutions</h1>
+  <div class="sub">Naranpura, Ahmedabad &nbsp;·&nbsp; Since 2002</div>
+  <div class="tagline">Customer Credit Tracker</div>
+</div>
+
+<div class="app">
+
+  <!-- SETUP -->
+  <div id="setup-area">
+    <div style="height:1.25rem"></div>
+    <div class="card">
+      <div class="card-title">Connect Google Sheet</div>
+      <div class="field">
+        <label>Apps Script Web App URL</label>
+        <input type="text" id="script-url-input" placeholder="https://script.google.com/macros/s/..." />
+      </div>
+      <button class="btn-primary" onclick="connectScript()">🔗 Connect to Google Sheet</button>
+    </div>
+  </div>
+
+  <!-- MAIN FORM -->
+  <div id="main-area" style="display:none">
+    <div style="height:1.25rem"></div>
+    <div class="badge"><div class="badge-dot"></div> Google Sheet Connected</div>
+
+    <div id="status" class="status"></div>
+
+    <div class="card">
+      <div class="card-title">Customer Info</div>
+      <div class="field">
+        <label>Store / Shop Name</label>
+        <input type="text" id="store" placeholder="e.g. Sharma General Store" />
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>Person Name</label>
+          <input type="text" id="person" placeholder="e.g. Raj Sharma" />
+        </div>
+        <div class="field">
+          <label>Contact No.</label>
+          <input type="text" id="contact" placeholder="9876543210" inputmode="numeric" />
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Product Details</div>
+      <div class="field">
+        <label>Product</label>
+        <div class="select-wrap">
+          <select id="product">
+            <option value="">— Select product —</option>
+            <optgroup label="Thermal Paper Rolls">
+              <option>57mm Thermal Paper Roll</option>
+              <option>79mm Thermal Paper Roll</option>
+              <option>80mm Thermal Paper Roll</option>
+              <option>76mm Thermal Paper Roll</option>
+              <option>58mm Thermal Paper Roll</option>
+              <option>44mm Thermal Paper Roll</option>
+            </optgroup>
+            <optgroup label="Thermal Labels">
+              <option>Thermal Label Roll (Small)</option>
+              <option>Thermal Label Roll (Medium)</option>
+              <option>Thermal Label Roll (Large)</option>
+            </optgroup>
+            <optgroup label="Other">
+              <option>Billing Machine Roll</option>
+              <option>ATM / CDM Roll</option>
+              <option>Kiosk Paper Roll</option>
+              <option value="__custom__">Other (specify below)</option>
+            </optgroup>
+          </select>
+        </div>
+      </div>
+      <div class="field" id="custom-product-field" style="display:none">
+        <label>Custom Product Name</label>
+        <input type="text" id="custom-product" placeholder="Enter product name" />
+      </div>
+      <div class="field">
+        <label>Quantity</label>
+        <input type="text" id="quantity" placeholder="e.g. 10 rolls, 2 boxes" />
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Credit Dates</div>
+      <div class="row2">
+        <div class="field">
+          <label>Date Given</label>
+          <input type="date" id="date-given" />
+        </div>
+        <div class="field">
+          <label>Due Date</label>
+          <input type="date" id="date-completion" />
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-primary" id="submit-btn" onclick="submitEntry()">💾 Save Entry to Sheet</button>
+    <button class="btn-secondary" onclick="resetSetup()">Change Web App URL</button>
+
+    <div id="records-wrap" style="display:none; margin-top:1.5rem">
+      <div class="records-header">Recent entries — this session</div>
+      <div id="records-list"></div>
+    </div>
+
+    <div class="footer">
+      <strong>RNS</strong> · Raj Network Solutions · 📞 9825442584
+    </div>
+  </div>
+
+</div>
+
+<script>
+  let scriptUrl = '';
+  let localRecords = [];
+
+  const saved = localStorage.getItem('rns_script_url');
+  if (saved) { scriptUrl = saved; showMainArea(); }
+
+  document.getElementById('date-given').value = todayStr();
+
+  document.getElementById('product').addEventListener('change', function() {
+    document.getElementById('custom-product-field').style.display =
+      this.value === '__custom__' ? 'block' : 'none';
+  });
+
+  function todayStr() {
+    return new Date().toISOString().split('T')[0];
+  }
+
+  function connectScript() {
+    const val = document.getElementById('script-url-input').value.trim();
+    if (!val || !val.startsWith('https://')) {
+      alert('Please enter a valid Web App URL starting with https://');
+      return;
+    }
+    scriptUrl = val;
+    localStorage.setItem('rns_script_url', val);
+    showMainArea();
+  }
+
+  function showMainArea() {
+    document.getElementById('setup-area').style.display = 'none';
+    document.getElementById('main-area').style.display = 'block';
+  }
+
+  function resetSetup() {
+    localStorage.removeItem('rns_script_url');
+    scriptUrl = '';
+    document.getElementById('setup-area').style.display = 'block';
+    document.getElementById('main-area').style.display = 'none';
+  }
+
+  function showStatus(msg, type) {
+    const el = document.getElementById('status');
+    el.textContent = msg;
+    el.className = 'status ' + type;
+    if (type === 'success') {
+      setTimeout(() => { el.className = 'status'; el.style.display = 'none'; }, 3500);
+    }
+  }
+
+  async function submitEntry() {
+    const store   = document.getElementById('store').value.trim();
+    const person  = document.getElementById('person').value.trim();
+    const contact = document.getElementById('contact').value.trim();
+    const productSel = document.getElementById('product').value;
+    const product = productSel === '__custom__'
+      ? document.getElementById('custom-product').value.trim()
+      : productSel;
+    const qty = document.getElementById('quantity').value.trim();
+    const dg  = document.getElementById('date-given').value;
+    const dc  = document.getElementById('date-completion').value;
+
+    if (!store || !person || !contact || !product || !qty || !dg || !dc) {
+      showStatus('⚠️ Please fill in all fields.', 'error');
+      return;
+    }
+
+    const btn = document.getElementById('submit-btn');
+    btn.disabled = true;
+    showStatus('Saving to Google Sheet…', 'loading');
+
+    const timestamp = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
+    const values = [store, person, contact, product, qty, dg, dc, timestamp];
+
+    try {
+      await fetch(scriptUrl, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify({ values })
+      });
+
+      showStatus('✓ Entry saved to Google Sheet!', 'success');
+      addLocal(store, person, contact, product, qty, dg, dc);
+
+      document.getElementById('store').value = '';
+      document.getElementById('person').value = '';
+      document.getElementById('contact').value = '';
+      document.getElementById('product').value = '';
+      document.getElementById('custom-product').value = '';
+      document.getElementById('custom-product-field').style.display = 'none';
+      document.getElementById('quantity').value = '';
+      document.getElementById('date-given').value = todayStr();
+      document.getElementById('date-completion').value = '';
+
+    } catch (err) {
+      showStatus('Network error. Check connection and Web App URL.', 'error');
+      console.error(err);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function addLocal(store, person, contact, product, qty, dg, dc) {
+    localRecords.unshift({ store, person, contact, product, qty, dg, dc });
+    renderRecords();
+  }
+
+  function renderRecords() {
+    if (!localRecords.length) return;
+    document.getElementById('records-wrap').style.display = 'block';
+    document.getElementById('records-list').innerHTML = localRecords.slice(0, 10).map(r => `
+      <div class="rec">
+        <div class="rec-store">${r.store}</div>
+        <div class="rec-person">${r.person} &nbsp;·&nbsp; 📞 ${r.contact}</div>
+        <div class="rec-product">📦 ${r.product} &nbsp;·&nbsp; Qty: ${r.qty}</div>
+        <div class="rec-dates">
+          <span class="rec-tag">Given: ${r.dg}</span>
+          <span class="rec-tag">Due: ${r.dc}</span>
+        </div>
+      </div>
+    `).join('');
+  }
+</script>
+</body>
+</html>
